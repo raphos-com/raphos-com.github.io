@@ -27,3 +27,13 @@ raphos.WordPress.*.xml
 
 # transient image staging
 .img-staging/
+
+# local scratch / generated assets (3D model work, previews)
+artifacts/
+
+# mirror of .claude/skills for other agent tools (source of truth is .claude/)
+.agents/
+
+# python
+__pycache__/
+*.pyc
