@@ -10,6 +10,19 @@ const steps = [
   { title: 'Use it for 14 days', body: 'Each tool has its own 14 days, counted from the first time you run it. No payment details are needed.' },
   { title: 'Keep it if it helps', body: 'We send a quote and an invoice by email, then a licence file for each tool you buy.' },
 ];
+
+const requirements = [
+  { term: 'Windows', detail: 'Windows 10 or 11, 64-bit. You need administrator rights to install the app.' },
+  { term: 'Graphics card', detail: 'LBM CFD runs much faster on an NVIDIA graphics card. The other tools do not need one.' },
+  { term: 'PDF reports', detail: 'Reporting needs Microsoft Office or LibreOffice to write PDF files. Word, PowerPoint and Excel files need neither.' },
+  { term: 'Internet', detail: 'Not needed. The tools and the licence check work offline.' },
+];
+
+const licensing = [
+  { term: 'Send your machine code', detail: 'The Licence page of the app shows a code for your computer.' },
+  { term: 'Receive a licence file', detail: 'You get one file for each tool you buy. It works on that computer.' },
+  { term: 'Install it', detail: 'Open the Licence page and choose the file.' },
+];
 ---
 
 <BaseLayout
@@ -40,7 +53,7 @@ const steps = [
         </ol>
 
         <p class="needs">
-          You need Windows 10 or 11, 64-bit. Your files stay on your computer.
+          Your files stay on your computer.
           STEP files made with the Mesh to CAD trial are marked as trial files.
         </p>
       </div>
@@ -57,6 +70,27 @@ const steps = [
           messageOptional
         />
       </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container container-wide facts">
+      {[
+        { heading: 'What you need', rows: requirements },
+        { heading: 'How licences work', rows: licensing },
+      ].map(({ heading, rows }) => (
+        <div>
+          <h2>{heading}</h2>
+          <dl>
+            {rows.map((r) => (
+              <div>
+                <dt>{r.term}</dt>
+                <dd>{r.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
     </div>
   </section>
 </BaseLayout>
@@ -81,6 +115,15 @@ const steps = [
   .steps h2 { font-size: var(--fs-300); }
   .steps p { grid-column: 2; margin-top: var(--space-1); color: var(--color-ink-soft); font-size: var(--fs-200); line-height: 1.6; }
   .needs { margin-top: var(--space-5); max-width: 60ch; color: var(--color-muted); font-size: var(--fs-200); line-height: 1.6; }
+
+  .facts { display: grid; gap: var(--space-8) var(--space-7); align-items: start; }
+  @media (min-width: 54em) { .facts { grid-template-columns: 1fr 1fr; } }
+  .facts > * { min-width: 0; }
+  .facts h2 { font-size: var(--fs-500); }
+  .facts dl { margin-top: var(--space-4); }
+  .facts dl > div { padding-block: var(--space-4); border-top: 1px solid var(--color-line); }
+  .facts dt { font-weight: 600; font-size: var(--fs-200); }
+  .facts dd { margin: var(--space-1) 0 0; color: var(--color-ink-soft); font-size: var(--fs-200); line-height: 1.6; }
 
   .trial-card {
     border: 1px solid var(--color-line);
