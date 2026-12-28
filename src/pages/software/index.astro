@@ -26,7 +26,6 @@ const facts = [
       </p>
       <div class="hero-actions">
         <a class="btn btn--primary" href={withBase('/contact')}>Ask for a trial <span class="arrow">→</span></a>
-        <a class="btn btn--ghost" href={withBase('/software/trial')}>Trial and system requirements</a>
       </div>
     </div>
   </section>
@@ -58,6 +57,9 @@ const facts = [
         ))}
       </div>
       <p class="synera-note">
+        System requirements, the trial and licence files: <a href={withBase('/software/download')}>download and installation</a>.
+      </p>
+      <p class="synera-note">
         Working in Synera? Our <a href={withBase('/work/synera')}>Synera add-ins</a> are separate products.
       </p>
     </div>
@@ -78,7 +80,7 @@ const facts = [
   .page-head-section { padding-bottom: var(--space-8); }
   .page-title { font-size: var(--fs-700); margin-top: var(--space-4); max-width: 16ch; }
   .page-lede { margin-top: var(--space-5); max-width: 50ch; }
-  .hero-actions { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .hero-actions { margin-top: var(--space-6); }
 
   .sw-grid { display: grid; gap: var(--space-5); }
   @media (min-width: 40em) { .sw-grid { grid-template-columns: repeat(2, 1fr); } }
