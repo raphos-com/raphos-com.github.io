@@ -5,6 +5,7 @@
 //  submenu and the footer:
 //    /software            -> src/pages/software/index.astro
 //    /software/[product]  -> src/pages/software/[product].astro
+//    /software/trial      -> src/pages/software/trial.astro
 //
 //  These are the standalone products. The Synera add-ins live in
 //  the Work section (src/data/work.ts).
@@ -241,5 +242,8 @@ export const products: Product[] = [
     ],
   },
 ];
+
+/** The trial page; pass a product slug to arrive with that tool ticked. */
+export const trialHref = (slug?: string) => `/software/trial/${slug ? `?tool=${slug}` : ''}`;
 
 export const productHref = (slug: string) => `/software/${slug}`;

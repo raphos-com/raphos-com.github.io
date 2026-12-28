@@ -1,0 +1,183 @@
+---
+// The site's one enquiry form (contact page, trial page). Sent by Web3Forms.
+interface Props {
+  /** Subject of the email we receive. */
+  subject: string;
+  /** Shown after a successful send. */
+  success: string;
+  submitLabel?: string;
+  /** Ask for the company name. */
+  company?: boolean;
+  /** Tick boxes for the products the visitor is asking about. */
+  products?: { slug: string; name: string }[];
+  /** Label of the message box, and whether it may stay empty. */
+  messageLabel?: string;
+  messageOptional?: boolean;
+}
+
+const {
+  subject,
+  success,
+  submitLabel = 'Send message',
+  company = false,
+  products = [],
+  messageLabel = 'Message',
+  messageOptional = false,
+} = Astro.props;
+
+// Web3Forms access key (free — get one at https://web3forms.com). Public by
+// design: it lives in client-side HTML. Submissions are emailed to the
+// address the key is registered to.
+const WEB3FORMS_ACCESS_KEY = '05120f6b-ab58-492e-a397-d899837d5b8c';
+---
+
+<form class="enquiry-form" action="https://api.web3forms.com/submit" method="POST" data-success={success}>
+  <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+  <input type="hidden" name="subject" value={subject} />
+  <input type="hidden" name="from_name" value="Raphos website" />
+  <!-- honeypot: bots fill this, humans never see it -->
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+
+  <label class="field">
+    <span class="field-label">Name</span>
+    <input class="field-input" type="text" name="name" autocomplete="name" required />
+  </label>
+
+  <label class="field">
+    <span class="field-label">Email</span>
+    <input class="field-input" type="email" name="email" autocomplete="email" placeholder="you@company.com" required />
+  </label>
+
+  {company && (
+    <label class="field">
+      <span class="field-label">Company</span>
+      <input class="field-input" type="text" name="company" autocomplete="organization" required />
+    </label>
+  )}
+
+  {products.length > 0 && (
+    <fieldset class="field picks">
+      <legend class="field-label">Tools to try</legend>
+      {products.map((p) => (
+        <label class="pick">
+          <input type="checkbox" name={`Trial: ${p.name}`} value="yes" data-product={p.slug} />
+          <span>{p.name}</span>
+        </label>
+      ))}
+    </fieldset>
+  )}
+
+  <label class="field">
+    <span class="field-label">{messageLabel}</span>
+    <textarea class="field-input" name="message" rows={messageOptional ? 3 : 5} required={!messageOptional}></textarea>
+  </label>
+
+  <button class="btn btn--primary" type="submit">
+    {submitLabel} <span class="arrow">→</span>
+  </button>
+
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>
+
+<style>
+  .enquiry-form {
+    margin-top: var(--space-5);
+    display: grid;
+    gap: var(--space-4);
+  }
+  .field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-100);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .field-input {
+    font-family: var(--font-sans);
+    font-size: var(--fs-200);
+    color: var(--color-ink);
+    background: var(--color-bg);
+    border: 1px solid var(--color-line-strong, var(--color-line));
+    border-radius: var(--radius-sm, 6px);
+    padding: 0.6rem 0.8rem;
+    width: 100%;
+    outline: none;
+    transition: border-color var(--dur-fast, 150ms) var(--ease, ease),
+      box-shadow var(--dur-fast, 150ms) var(--ease, ease);
+  }
+  textarea.field-input { resize: vertical; line-height: 1.5; }
+  .field-input:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-wash);
+  }
+  /* honeypot — hidden from humans and assistive tech */
+  .hp {
+    position: absolute !important;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .form-status {
+    font-size: var(--fs-200);
+    line-height: 1.5;
+    margin: 0;
+    min-height: 1.2em;
+  }
+  .form-status[data-state='ok'] { color: var(--color-accent); }
+  .form-status[data-state='error'] { color: var(--rf-coral, #e06848); }
+  .picks { border: 0; margin: 0; padding: 0; gap: 0; }
+  .picks legend { padding: 0; margin-bottom: var(--space-2); }
+  .pick { display: flex; align-items: center; gap: var(--space-3); padding-block: 0.4rem; font-size: var(--fs-200); cursor: pointer; }
+  .pick input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-accent); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.enquiry-form').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const picks = [...form.querySelectorAll<HTMLInputElement>('[data-product]')];
+
+    // /software/trial/?tool=cfd arrives with that tool ticked.
+    const wanted = new URLSearchParams(location.search).get('tool');
+    picks.forEach((p) => { if (p.dataset.product === wanted) p.checked = true; });
+
+    const show = (state: string, text: string) => {
+      if (state) status.setAttribute('data-state', state);
+      else status.removeAttribute('data-state');
+      status.textContent = text;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (picks.length && !picks.some((p) => p.checked)) {
+        show('error', 'Please tick at least one tool.');
+        picks[0].focus();
+        return;
+      }
+      show('', 'Sending…');
+      button.disabled = true;
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && data.success) {
+          form.reset();
+          show('ok', form.dataset.success!);
+        } else {
+          show('error', (data && data.message) || 'Something went wrong sending the form. Please try again in a moment.');
+        }
+      } catch {
+        show('error', 'Network error — please check your connection and try again.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
