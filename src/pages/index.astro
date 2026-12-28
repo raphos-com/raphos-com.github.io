@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CapabilityCard from '../components/CapabilityCard.astro';
+import SoftwareCard from '../components/SoftwareCard.astro';
 import { withBase } from '../lib/url';
+import { products } from '../data/software';
 
 const capabilities = [
   {
@@ -76,7 +78,7 @@ const reelLoop = [...reel.map((r) => ({ ...r, dup: false })), ...reel.map((r) =>
         <a class="btn btn--primary" href={withBase('/capabilities')}>
           What we do <span class="arrow">→</span>
         </a>
-        <a class="btn btn--ghost" href={withBase('/work')}>See our work</a>
+        <a class="btn btn--ghost" href={withBase('/software')}>See our software</a>
       </div>
     </div>
   </section>
@@ -111,6 +113,23 @@ const reelLoop = [...reel.map((r) => ({ ...r, dup: false })), ...reel.map((r) =>
             </a>
           </li>
         ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== SOFTWARE ===================== -->
+  <section class="section">
+    <div class="container container-wide">
+      <div class="section-head">
+        <p class="eyebrow">Software</p>
+        <h2>Standalone software for engineers.</h2>
+        <p>
+          Five engineering tools in one Windows app that runs on your own computer.
+          <a href={withBase('/software')}>See all software</a>
+        </p>
+      </div>
+      <ul class="sw-row">
+        {products.map((p) => <li><SoftwareCard product={p} /></li>)}
       </ul>
     </div>
   </section>
@@ -212,6 +231,10 @@ const reelLoop = [...reel.map((r) => ({ ...r, dup: false })), ...reel.map((r) =>
   }
   .hero-lede { margin-top: var(--space-5); max-width: 56ch; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+
+  .sw-row { display: grid; gap: var(--space-5); }
+  @media (min-width: 40em) { .sw-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 70em) { .sw-row { grid-template-columns: repeat(5, 1fr); gap: var(--space-4); } }
 
   .cap-grid { margin-top: var(--space-2); }
   .cap-cta {

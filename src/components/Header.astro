@@ -1,6 +1,7 @@
 ---
 import { withBase } from '../lib/url';
 import { categories, projectsInCategory } from '../data/work';
+import { products, productHref } from '../data/software';
 
 export interface Props {
   path?: string;
@@ -20,8 +21,9 @@ const workMenu = categories.map((c) => ({
 
 const links = [
   { href: '/', label: 'Home' },
+  { href: '/software', label: 'Software', submenu: 'software' },
   { href: '/capabilities', label: 'Capabilities' },
-  { href: '/work', label: 'Work', submenu: true },
+  { href: '/work', label: 'Work', submenu: 'work' },
   { href: '/contact', label: 'Contact' },
 ];
 
@@ -72,20 +74,30 @@ const isActive = (href: string) =>
                 </svg>
               </a>
 
-              <div class="mega" role="group" aria-label="Work">
-                {workMenu.map((cat) => (
-                  <div class="mega-col">
-                    <a class="mega-cat" href={withBase(`/work/${cat.slug}`)}>{cat.name}</a>
-                    <ul class="mega-links">
-                      {cat.children.map((child) => (
-                        <li>
-                          <a href={withBase(`/work/${cat.slug}/${child.slug}`)}>{child.title}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              {l.submenu === 'software' ? (
+                <div class="mega mega--single" role="group" aria-label="Software">
+                  <ul class="mega-links">
+                    {products.map((p) => (
+                      <li><a href={withBase(productHref(p.slug))}>{p.name}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div class="mega" role="group" aria-label="Work">
+                  {workMenu.map((cat) => (
+                    <div class="mega-col">
+                      <a class="mega-cat" href={withBase(`/work/${cat.slug}`)}>{cat.name}</a>
+                      <ul class="mega-links">
+                        {cat.children.map((child) => (
+                          <li>
+                            <a href={withBase(`/work/${cat.slug}/${child.slug}`)}>{child.title}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
             </li>
           ) : (
             <li class="nav-item">
@@ -181,6 +193,14 @@ const isActive = (href: string) =>
     transform: translateY(-6px);
     transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0.18s;
   }
+  .mega--single {
+    grid-template-columns: 1fr;
+    right: auto;
+    left: 0;
+    min-width: 12rem;
+    padding: var(--space-4) var(--space-5);
+  }
+  .mega--single .mega-links { margin-top: 0; }
   /* bridge the gap so the menu doesn't close when the cursor crosses it */
   .has-mega::after {
     content: "";
@@ -287,6 +307,7 @@ const isActive = (href: string) =>
       visibility: visible;
       transform: none;
     }
+    .mega--single { min-width: 0; padding: 0 0 var(--space-3) var(--space-4); }
     .mega-links a { padding: 0.4rem 0; }
   }
 </style>

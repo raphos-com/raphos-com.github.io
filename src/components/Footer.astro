@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/url';
+import { products, productHref } from '../data/software';
 
 export interface Props {
   year?: number;
@@ -21,9 +22,17 @@ const { year = new Date().getFullYear() } = Astro.props;
       <p class="mono-label">Site</p>
       <ul>
         <li><a href={withBase('/')}>Home</a></li>
+        <li><a href={withBase('/software')}>Software</a></li>
         <li><a href={withBase('/capabilities')}>Capabilities</a></li>
         <li><a href={withBase('/work')}>Work</a></li>
         <li><a href={withBase('/contact')}>Contact</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Software">
+      <p class="mono-label">Software</p>
+      <ul>
+        {products.map((p) => <li><a href={withBase(productHref(p.slug))}>{p.name}</a></li>)}
       </ul>
     </nav>
 
@@ -38,8 +47,8 @@ const { year = new Date().getFullYear() } = Astro.props;
       </ul>
     </nav>
 
-    <nav class="footer-col" aria-label="Products">
-      <p class="mono-label">Products</p>
+    <nav class="footer-col" aria-label="Web products">
+      <p class="mono-label">Web products</p>
       <ul>
         <li><a href="https://babelotheca.com" rel="noopener" target="_blank">Babelotheca ↗</a></li>
         <li><a href="https://citydatalab.com" rel="noopener" target="_blank">CityDataLab ↗</a></li>
@@ -87,7 +96,7 @@ const { year = new Date().getFullYear() } = Astro.props;
     .footer-grid { grid-template-columns: 2fr 1fr 1fr; gap: var(--space-7); }
   }
   @media (min-width: 60em) {
-    .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1.6fr repeat(5, 1fr); }
   }
   .footer-word { font-weight: 680; font-size: 1.25rem; letter-spacing: -0.02em; color: var(--color-ink); }
   .footer-tag { margin-top: var(--space-3); color: var(--color-muted); max-width: 38ch; font-size: var(--fs-200); }

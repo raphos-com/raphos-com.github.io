@@ -1,0 +1,41 @@
+---
+import { withBase } from '../lib/url';
+import { productHref, type Product } from '../data/software';
+
+export interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+---
+
+<a class="sw-card" href={withBase(productHref(product.slug))}>
+  <span class="sw-thumb">
+    <img src={withBase(product.card)} alt={product.cardAlt} width="960" height="720" loading="lazy" decoding="async" />
+  </span>
+  <span class="sw-text">
+    <span class="sw-name">{product.name}</span>
+    <span class="sw-sum">{product.summary}</span>
+    <span class="sw-more">See {product.name} <span class="arrow">→</span></span>
+  </span>
+</a>
+
+<style>
+  .sw-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    color: var(--color-ink);
+    transition: border-color 0.18s var(--ease);
+  }
+  .sw-card:hover { text-decoration: none; border-color: var(--color-accent); }
+  .sw-thumb { display: block; aspect-ratio: 4 / 3; border-bottom: 1px solid var(--color-line); }
+  .sw-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sw-text { display: flex; flex-direction: column; flex: 1; gap: var(--space-2); padding: var(--space-5); }
+  .sw-name { font-size: var(--fs-400); font-weight: 620; }
+  .sw-sum { flex: 1; font-size: var(--fs-200); color: var(--color-ink-soft); line-height: 1.6; }
+  .sw-more { margin-top: var(--space-2); font-size: var(--fs-200); font-weight: 540; color: var(--color-accent); }
+</style>
