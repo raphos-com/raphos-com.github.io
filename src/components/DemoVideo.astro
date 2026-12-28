@@ -1,0 +1,47 @@
+---
+// A demo video that loads only when the visitor presses play.
+import { withBase } from '../lib/url';
+import type { Demo } from '../data/software';
+
+export interface Props {
+  demo: Demo;
+  /** Accessible name for the player. */
+  label: string;
+}
+const { demo, label } = Astro.props;
+---
+
+<figure class="demo">
+  <video
+    controls
+    muted
+    playsinline
+    preload="none"
+    poster={withBase(demo.poster)}
+    width="1920"
+    height="1080"
+    aria-label={label}
+  >
+    <source src={withBase(demo.video)} type="video/mp4" />
+  </video>
+  <figcaption>{demo.caption}</figcaption>
+</figure>
+
+<style>
+  .demo { margin: 0; }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-bg-alt);
+  }
+  figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--fs-100);
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+</style>
