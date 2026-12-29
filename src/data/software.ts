@@ -251,10 +251,10 @@ export const buyHref = (slug?: string) => `/software/buy/${slug ? `#product=${sl
 
 /** The installer behind the download button. Update all four together for each release. */
 export const download = {
-  version: '0.9.1',
-  size: '301 MB',
-  url: 'https://pub-9f08d8f7113e4760a5f684e09087159c.r2.dev/0.9.1/Raphos-0.9.1-x64.msi',
-  sha256: 'e76e7ee405d324f355afb2bf91efd415343ad2750331934e1584e922c70e3eaa',
+  version: '0.9.3',
+  size: '308 MB',
+  url: 'https://pub-9f08d8f7113e4760a5f684e09087159c.r2.dev/0.9.3/Raphos-0.9.3-x64.msi',
+  sha256: 'a94e5456f2767fc7eecd9f5ee8efaf731f30b7d4c2ab8c7ed8e710babf6f5140',
 };
 
 export const productHref = (slug: string) => `/software/${slug}`;
