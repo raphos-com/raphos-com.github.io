@@ -249,10 +249,9 @@ export const trialHref = () => '/software/trial/';
 /** The licence request page. The app opens it as /software/buy#product=cfd,packing&code=<machine code>. */
 export const buyHref = (slug?: string) => `/software/buy/${slug ? `#product=${slug}` : ''}`;
 
-/** The installer behind the download button. Update all four together for each release. */
+/** The installer behind the download button. Update all three together for each release. */
 export const download = {
   version: '0.9.3',
-  size: '308 MB',
   url: 'https://pub-9f08d8f7113e4760a5f684e09087159c.r2.dev/0.9.3/Raphos-0.9.3-x64.msi',
   sha256: 'a94e5456f2767fc7eecd9f5ee8efaf731f30b7d4c2ab8c7ed8e710babf6f5140',
 };
