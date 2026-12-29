@@ -155,14 +155,18 @@ const WEB3FORMS_ACCESS_KEY = '05120f6b-ab58-492e-a397-d899837d5b8c';
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const picks = [...form.querySelectorAll<HTMLInputElement>('[data-product]')];
 
-    // The app opens /software/buy#product=cfd,packing&code=...: tick those tools and fill in the code.
-    // It is a fragment, not a query, so the machine code never reaches a server log.
+    // The app opens /software/buy#product=cfd,packing&code=...&name=...: tick those tools and fill in the rest.
+    // It is a fragment, not a query, so none of it reaches a server log.
     const prefill = () => {
       const given = new URLSearchParams(location.hash.slice(1));
       const wanted = (given.get('product') ?? '').split(',').filter(Boolean);
       if (wanted.length) picks.forEach((p) => { p.checked = wanted.includes(p.dataset.product!); });
-      const code = form.querySelector<HTMLInputElement>('[name="machine_code"]');
-      if (code && given.get('code')) code.value = given.get('code')!;
+      const fields = { code: 'machine_code', name: 'name', email: 'email', company: 'company', licences: 'licences' };
+      for (const [key, field] of Object.entries(fields)) {
+        const input = form.querySelector<HTMLInputElement>(`input[name="${field}"]`);
+        const value = given.get(key);
+        if (input && value) input.value = value;
+      }
     };
     prefill();
     window.addEventListener('hashchange', prefill);
