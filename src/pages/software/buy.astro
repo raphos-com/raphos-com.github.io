@@ -9,7 +9,12 @@ import { buyHref, products } from '../../data/software';
   title="Ask for a licence — Raphos"
   description="Ask for a licence of Raphos Mesh to CAD, Reporting, Optimiser, LBM CFD or Packing. We email you a quote."
   path={buyHref()}
+  analytics={false}
 >
+  <script is:inline>
+    // The Raphos app shows this page in its own window with #app=1: only the form, without the site around it.
+    if (new URLSearchParams(location.hash.slice(1)).get('app') === '1') document.documentElement.classList.add('in-app');
+  </script>
   <section class="section">
     <div class="container buy">
       <Breadcrumbs
@@ -39,4 +44,12 @@ import { buyHref, products } from '../../data/software';
   .buy { max-width: 40rem; }
   .page-title { font-size: var(--fs-700); margin-top: var(--space-6); }
   .page-lede { margin-top: var(--space-5); }
+  :global(.in-app .site-header),
+  :global(.in-app .site-footer),
+  :global(.in-app .skip-link),
+  :global(.in-app .breadcrumbs),
+  :global(.in-app) .page-title,
+  :global(.in-app) .page-lede { display: none; }
+  :global(.in-app) .section { padding-block: var(--space-4); }
+  :global(.in-app) .buy { margin-inline: 0; }
 </style>

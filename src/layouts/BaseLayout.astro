@@ -10,6 +10,8 @@ export interface Props {
   description?: string;
   /** Path of the current page, used for canonical + nav active state, e.g. "/work" */
   path?: string;
+  /** Off for pages whose address can carry a visitor's details, so they never reach Google Analytics. */
+  analytics?: boolean;
 }
 
 const {
@@ -17,6 +19,7 @@ const {
   description =
     'Raphos is a London consultancy at the intersection of engineering, machine learning and data science. We build computational tools, models and software for hard engineering problems.',
   path = '/',
+  analytics = true,
 } = Astro.props;
 
 const origin = Astro.site ?? new URL('https://raphos-com.github.io');
@@ -52,7 +55,7 @@ const year = new Date().getFullYear();
     <meta name="twitter:image" content={ogImage} />
 
     {
-      analyticsEnabled && (
+      analyticsEnabled && analytics && (
         <>
           {/* Google Analytics (GA4). Loaded async so it never blocks render. */}
           <script
