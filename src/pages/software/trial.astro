@@ -1,33 +1,32 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import EnquiryForm from '../../components/EnquiryForm.astro';
-import { products, trialHref } from '../../data/software';
+import { withBase } from '../../lib/url';
+import { buyHref, download, trialHref } from '../../data/software';
 
 const steps = [
-  { title: 'Tell us which tools you need', body: 'Tick one or more in the form. You can add others later.' },
-  { title: 'Install the app', body: 'We email you the installer. All the tools are in one Windows app.' },
-  { title: 'Use it for 14 days', body: 'Each tool has its own 14 days, counted from the first time you run it. No payment details are needed.' },
-  { title: 'Keep it if it helps', body: 'We send a quote and an invoice by email, then a licence file for each tool you buy.' },
+  { title: 'Install the app', body: 'All five tools are in one Windows app.' },
+  { title: 'Use it for 14 days', body: 'Each tool has its own 14 days, counted from the first time you run it.' },
+  { title: 'Keep it if it helps', body: 'Ask for a licence from inside the app. We email you a quote.' },
 ];
 
 const requirements = [
   { term: 'Windows', detail: 'Windows 10 or 11, 64-bit. You need administrator rights to install the app.' },
   { term: 'Graphics card', detail: 'LBM CFD runs much faster on an NVIDIA graphics card. The other tools do not need one.' },
   { term: 'PDF reports', detail: 'Reporting needs Microsoft Office or LibreOffice to write PDF files. Word, PowerPoint and Excel files need neither.' },
-  { term: 'Internet', detail: 'Not needed. The tools and the licence check work offline.' },
+  { term: 'Internet', detail: 'Not needed after the download. The tools and the licence check work offline.' },
 ];
 
 const licensing = [
-  { term: 'Send your machine code', detail: 'The Licence page of the app shows a code for your computer.' },
-  { term: 'Receive a licence file', detail: 'You get one file for each tool you buy. It works on that computer.' },
-  { term: 'Install it', detail: 'Open the Licence page and choose the file.' },
+  { term: 'Ask for a licence', detail: 'Use the form in the app or on this site. It includes the code of your computer.' },
+  { term: 'Get a quote', detail: 'We email you a quote and an invoice.' },
+  { term: 'Install the licence file', detail: 'You get one file for each tool you buy. It works on that computer.' },
 ];
 ---
 
 <BaseLayout
   title="Try the software — Raphos"
-  description="Ask for a 14-day trial of Raphos Mesh to CAD, Reporting, Optimiser, LBM CFD or Packing. One Windows app that runs on your own computer."
+  description="Download the 14-day trial of Raphos Mesh to CAD, Reporting, Optimiser, LBM CFD or Packing. One Windows app that runs on your own computer."
   path={trialHref()}
 >
   <section class="section">
@@ -41,7 +40,7 @@ const licensing = [
           ]}
         />
         <h1 class="page-title">Try it on your own files.</h1>
-        <p class="lede page-lede">Ask for a 14-day trial of any Raphos tool.</p>
+        <p class="lede page-lede">Every Raphos tool, free for 14 days. No sign-up and no payment details.</p>
 
         <ol class="steps">
           {steps.map((s) => (
@@ -61,16 +60,14 @@ const licensing = [
       </div>
 
       <aside class="trial-card">
-        <p class="mono-label">Ask for a trial</p>
-        <EnquiryForm
-          subject="Trial request via raphos.com"
-          success="Thanks. We’ll email you the installer soon."
-          submitLabel="Ask for a trial"
-          company
-          products={products.map(({ slug, name }) => ({ slug, name }))}
-          messageLabel="What will you use it for? (optional)"
-          messageOptional
-        />
+        <p class="mono-label">Raphos {download.version} for Windows</p>
+        <a class="btn btn--primary" href={download.url}>Download the trial <span class="arrow">↓</span></a>
+        <p class="file-facts">{download.size} .msi installer, signed by Raphos Ltd</p>
+        <p class="file-facts">Trial over? <a href={withBase(buyHref())}>Ask for a licence</a></p>
+        <details class="file-facts">
+          <summary>SHA-256</summary>
+          <code>{download.sha256}</code>
+        </details>
       </aside>
     </div>
   </section>
@@ -117,6 +114,11 @@ const licensing = [
   .steps h2 { font-size: var(--fs-300); }
   .steps p { grid-column: 2; margin-top: var(--space-1); color: var(--color-ink-soft); font-size: var(--fs-200); line-height: 1.6; }
   .needs { margin-top: var(--space-5); max-width: 60ch; color: var(--color-muted); font-size: var(--fs-200); line-height: 1.6; }
+
+  .trial-card .btn { margin-top: var(--space-5); width: 100%; justify-content: center; }
+  .file-facts { margin-top: var(--space-4); color: var(--color-ink-soft); font-size: var(--fs-200); line-height: 1.6; }
+  .file-facts summary { cursor: pointer; }
+  .file-facts code { overflow-wrap: anywhere; }
 
   .facts { display: grid; gap: var(--space-8) var(--space-7); align-items: start; }
   @media (min-width: 54em) { .facts { grid-template-columns: 1fr 1fr; } }

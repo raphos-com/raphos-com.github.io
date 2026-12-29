@@ -5,7 +5,8 @@
 //  submenu and the footer:
 //    /software            -> src/pages/software/index.astro
 //    /software/[product]  -> src/pages/software/[product].astro
-//    /software/trial      -> src/pages/software/trial.astro
+//    /software/trial      -> src/pages/software/trial.astro (direct download, no form)
+//    /software/buy        -> src/pages/software/buy.astro (the app links here when a trial ends)
 //
 //  These are the standalone products. The Synera add-ins live in
 //  the Work section (src/data/work.ts).
@@ -243,7 +244,17 @@ export const products: Product[] = [
   },
 ];
 
-/** The trial page; pass a product slug to arrive with that tool ticked. */
-export const trialHref = (slug?: string) => `/software/trial/${slug ? `?tool=${slug}` : ''}`;
+export const trialHref = () => '/software/trial/';
+
+/** The licence request page. The app opens it as /software/buy#product=cfd,packing&code=<machine code>. */
+export const buyHref = (slug?: string) => `/software/buy/${slug ? `#product=${slug}` : ''}`;
+
+/** The installer behind the download button. Update all four together for each release. */
+export const download = {
+  version: '0.9.1',
+  size: '301 MB',
+  url: 'https://pub-9f08d8f7113e4760a5f684e09087159c.r2.dev/0.9.1/Raphos-0.9.1-x64.msi',
+  sha256: 'e76e7ee405d324f355afb2bf91efd415343ad2750331934e1584e922c70e3eaa',
+};
 
 export const productHref = (slug: string) => `/software/${slug}`;
