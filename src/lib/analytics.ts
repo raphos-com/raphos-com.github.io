@@ -15,3 +15,21 @@ export const GA_MEASUREMENT_ID = 'G-H1VG4ZZBQT';
  * reporting data with our own page views.
  */
 export const analyticsEnabled = GA_MEASUREMENT_ID !== '' && import.meta.env.PROD;
+
+/** localStorage key holding the visitor's cookie choice: 'granted' or 'denied'. */
+export const CONSENT_KEY = 'raphos:analytics-consent';
+
+/**
+ * UK, EEA and Switzerland. Google matches these by IP: analytics cookies stay
+ * off there until the visitor clicks Accept (Consent Mode v2 region default).
+ */
+export const CONSENT_REGIONS = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV',
+  'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH',
+];
+
+/** Time zones outside "Europe/..." that are in the UK, EEA or Switzerland. */
+export const EU_TIME_ZONES = [
+  'Atlantic/Reykjavik', 'Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores',
+  'Atlantic/Faroe', 'Atlantic/Faeroe', 'Arctic/Longyearbyen', 'WET', 'CET', 'MET', 'EET',
+];

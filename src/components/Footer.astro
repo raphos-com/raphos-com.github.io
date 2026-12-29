@@ -76,7 +76,13 @@ const { year = new Date().getFullYear() } = Astro.props;
   </div>
 
   <div class="container container-wide footer-base">
-    <p>© {year} Raphos. All rights reserved.</p>
+    <p>
+      © {year} Raphos. All rights reserved. ·
+      <a href={withBase('/privacy')}>Privacy</a>
+      <span data-cookie-settings-wrap>
+        · <button type="button" class="footer-link-btn" data-cookie-settings hidden>Cookie settings</button>
+      </span>
+    </p>
     <p class="mono-label">Eng · ML · Data</p>
   </div>
 </footer>
@@ -120,4 +126,17 @@ const { year = new Date().getFullYear() } = Astro.props;
     font-size: var(--fs-200);
   }
   .footer-base p { margin: 0; }
+  .footer-base a { color: var(--color-muted); }
+  .footer-base a:hover { color: var(--color-accent); }
+  .footer-link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+  .footer-link-btn:hover { color: var(--color-accent); }
+  /* "Cookie settings" shows only on pages that load Google Analytics (CookieBanner unhides it). */
+  [data-cookie-settings-wrap]:has([data-cookie-settings][hidden]) { display: none; }
 </style>

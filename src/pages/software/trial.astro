@@ -61,7 +61,12 @@ const licensing = [
 
       <aside class="trial-card">
         <p class="mono-label">Raphos {download.version} for Windows</p>
-        <a class="btn btn--primary" href={download.url}>Download the trial <span class="arrow">↓</span></a>
+        <a
+          class="btn btn--primary"
+          href={download.url}
+          data-ga-event="trial_download"
+          data-ga-version={download.version}
+        >Download the trial <span class="arrow">↓</span></a>
         <p class="file-facts">Trial over? <a href={withBase(buyHref())}>Ask for a licence</a></p>
         <details class="file-facts">
           <summary>SHA-256</summary>
