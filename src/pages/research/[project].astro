@@ -1,0 +1,16 @@
+---
+import ProjectPage from '../../components/ProjectPage.astro';
+import { getCategory, projectsInCategory, RESEARCH } from '../../data/work';
+
+export function getStaticPaths() {
+  const category = getCategory(RESEARCH)!;
+  return projectsInCategory(RESEARCH).map((project) => ({
+    params: { project: project.slug },
+    props: { project, category },
+  }));
+}
+
+const { project, category } = Astro.props;
+---
+
+<ProjectPage project={project} category={category} />

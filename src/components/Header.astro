@@ -1,6 +1,6 @@
 ---
 import { withBase } from '../lib/url';
-import { categories, projectsInCategory } from '../data/work';
+import { workCategories, projectsInCategory, projectHref, RESEARCH } from '../data/work';
 import { products, productHref } from '../data/software';
 
 export interface Props {
@@ -10,7 +10,7 @@ const { path = '/' } = Astro.props;
 
 // Build the Work submenu from the same data the pages use, so the nav
 // always stays in sync with the actual categories and projects.
-const workMenu = categories.map((c) => ({
+const workMenu = workCategories.map((c) => ({
   slug: c.slug,
   name: c.name,
   children: projectsInCategory(c.slug).map((p) => ({
@@ -18,12 +18,14 @@ const workMenu = categories.map((c) => ({
     title: p.title,
   })),
 }));
+const researchMenu = projectsInCategory(RESEARCH);
 
 const links = [
   { href: '/', label: 'Home' },
   { href: '/software', label: 'Software', submenu: 'software' },
   { href: '/capabilities', label: 'Capabilities' },
   { href: '/work', label: 'Work', submenu: 'work' },
+  { href: '/research', label: 'Research', submenu: 'research' },
   { href: '/contact', label: 'Contact' },
 ];
 
@@ -79,6 +81,14 @@ const isActive = (href: string) =>
                   <ul class="mega-links">
                     {products.map((p) => (
                       <li><a href={withBase(productHref(p.slug))}>{p.name}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ) : l.submenu === 'research' ? (
+                <div class="mega mega--single mega--research" role="group" aria-label="Research">
+                  <ul class="mega-links">
+                    {researchMenu.map((p) => (
+                      <li><a href={withBase(projectHref(p))}>{p.title}</a></li>
                     ))}
                   </ul>
                 </div>
@@ -179,7 +189,7 @@ const isActive = (href: string) =>
     top: calc(100% + 0.5rem);
     right: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(9rem, 1fr));
+    grid-template-columns: repeat(4, minmax(9rem, 1fr));
     gap: var(--space-5);
     width: max-content;
     max-width: min(62rem, calc(100vw - 2rem));
@@ -201,6 +211,8 @@ const isActive = (href: string) =>
     padding: var(--space-4) var(--space-5);
   }
   .mega--single .mega-links { margin-top: 0; }
+  /* Research titles are long: open towards the left and wrap. */
+  .mega--research { left: auto; right: 0; width: 24rem; }
   /* bridge the gap so the menu doesn't close when the cursor crosses it */
   .has-mega::after {
     content: "";

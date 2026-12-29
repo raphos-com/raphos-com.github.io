@@ -192,14 +192,15 @@ export const categories: Category[] = [
   {
     slug: 'research',
     name: 'Research',
-    eyebrow: 'Papers · Open source',
+    eyebrow: 'Papers · Open source · Experiments',
     title: 'Research we publish in the open.',
     lede:
-      'Our published papers, from reciprocal frames to tall buildings in the wind, and the theory behind structural design proved in the Lean theorem prover.',
+      'Our published papers, from reciprocal frames to tall buildings in the wind, the theory behind structural design proved in the Lean theorem prover, and our experiments in machine learning for design.',
     description: [
       'Engineering software rests on theory that is usually trusted rather than checked: tensor identities, energy principles, closed-form solutions, homogenized stiffnesses. We formalise that theory in Lean 4 on top of Mathlib, so every statement is verified by a proof checker, down to the axioms.',
       'The work is public on GitHub. It started from our own research on reciprocal frames, published at IASS 2013, and grew into a general library of continuum mechanics and structural theories.',
       'Each of our papers has its own page below: structural homogenization, computational architecture, gridshell layout, machine learning for steel design, and full-scale wind monitoring of a London tower.',
+      'Our experiments have pages too. The first is a model that turns text into Grasshopper graphs, with what worked and what did not.',
     ],
     links: [
       { label: 'lean-mechanics on GitHub', href: 'https://github.com/raphos-com/lean-mechanics', note: 'github.com/raphos-com' },
@@ -214,6 +215,7 @@ export const categories: Category[] = [
     },
     projectSlugs: [
       'lean-mechanics',
+      'text-to-grasshopper',
       'reciprocal-systems-homogenization',
       'scuola-normale-roof',
       'quad-gridshell-stress-curvature',
@@ -1048,7 +1050,7 @@ export const projects: Project[] = [
     tags: ['Lean 4', 'Mathlib', 'Formal verification', 'Continuum mechanics', 'Beams & plates', 'Homogenization'],
     links: [
       { label: 'View on GitHub', href: 'https://github.com/raphos-com/lean-mechanics' },
-      { label: 'The 2013 paper', href: '/work/research/reciprocal-systems-homogenization', note: 'Greco, Lebée, Douthe · IASS 2013' },
+      { label: 'The 2013 paper', href: '/research/reciprocal-systems-homogenization', note: 'Greco, Lebée, Douthe · IASS 2013' },
       { label: 'Its formalisation', href: 'https://github.com/raphos-com/lean-mechanics/tree/main/papers/Nexorade', note: 'papers/Nexorade on GitHub' },
     ],
     intro: [
@@ -1112,6 +1114,88 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'text-to-grasshopper',
+    category: 'research',
+    title: 'Text to CAD through Grasshopper graphs',
+    kicker: 'Experiments · Machine learning for design',
+    tagline:
+      'Can a model read a sentence and build the Grasshopper definition that draws it? Our experiments, with what worked and what did not.',
+    summary:
+      'A graph-native model turns text into a typed Grasshopper node graph, and Rhino runs the graph to make the geometry. Trained, scored against human judges and compared with a frontier language model.',
+    tags: ['Program synthesis', 'Graph transformers', 'Grasshopper', 'Rhino.Inside', 'Expert iteration', 'Evaluation'],
+    links: [],
+    intro: [
+      'Most text-to-CAD tools ask a language model to write code. We tried a different route. Our model writes a Grasshopper definition directly: a typed graph of components and wires. Rhino then runs the graph and produces the geometry.',
+      'The graph is a program, and the geometry is what it means. Many different graphs draw the same shape. So we score what a graph draws, not how it is built.',
+    ],
+    images: [
+      {
+        caption: 'The pipeline: data and type system, the model, the learning loop and the cloud orchestration',
+        src: '/img/work/text-to-cad-pipeline.png',
+        ratio: '1840 / 771',
+        fit: 'contain',
+        wide: true,
+      },
+      {
+        caption: 'The model: a graph-transformer encoder and a pointer decoder that adds one component at a time and wires it through a type mask',
+        src: '/img/work/text-to-cad-model.png',
+        ratio: '1920 / 862',
+        fit: 'contain',
+      },
+    ],
+    sections: [
+      {
+        heading: 'Data and the type system',
+        paragraphs: [
+          'We started from 1,523 Grasshopper definitions. We read the port types of about 2,500 components by reflection from a running Rhino. This gives one rule for every wire: an output can feed an input only if the types match, or if Grasshopper casts one to the other in one step.',
+          'A data engine runs every graph in Rhino.Inside and keeps only the graphs that make geometry. A vision model writes captions from renders of each result. Parametric generators for trusses, frames, vaults, domes, gears and space frames grew the training set to 50,000 text and graph pairs, over about 10,000 distinct graphs.',
+        ],
+      },
+      {
+        heading: 'The model',
+        paragraphs: [
+          'A graph-transformer encoder reads the graph built so far. A pointer decoder adds one component at a time and connects each input port to an existing output port. The type rule masks illegal wires. So every sampled graph is acyclic and type-valid by construction.',
+          'The model does not predict numbers such as spans and radii. An evolution strategy (CMA-ES) fits them to the prompt at inference time. We also tested a decoder that generates the whole graph at once by diffusion.',
+        ],
+      },
+      {
+        heading: 'Measuring quality honestly',
+        paragraphs: [
+          'Our first reward rated bad graphs too highly. Five easy hygiene checks put a floor under every score, and the critic did not agree with people. Against a blind panel of human judges, its rank correlation was 0.45.',
+          'We rebuilt the critic from graded damage to good graphs, such as dropped members and tangled wires. Its correlation with the human panel rose to 0.93. We then measured every earlier result again with the new critic.',
+        ],
+      },
+      {
+        heading: 'What we found',
+        paragraphs: [
+          'On a board of 19 prompts, scored from 0 to 1 by the aligned critic:',
+        ],
+        list: [
+          'Hand-written parametric templates score highest, at about 0.62.',
+          'A frontier language model (Claude) writing graphs, with no training, scores about 0.39.',
+          'Our best trained model scores 0.25 to 0.31.',
+          'The model improves only on families where it trains on examples better than its own output. On the other families it gets worse.',
+          'A larger model overfit our first dataset after one epoch. 50,000 examples fixed the overfitting, but not the quality of new graphs.',
+          'At a fixed model size, more families in training made the model forget families it already knew.',
+        ],
+      },
+      {
+        heading: 'What comes next',
+        paragraphs: [
+          'Search against the evaluator can find graphs better than our templates. The next step is a loop. Search finds better graphs, the model learns from them, and the better model starts the next search.',
+          'Agents propose and run the experiments. Three rules keep the results honest: a sealed holdout board, a selection rule written before each run, and an audit of the raw scores rather than of the summary.',
+        ],
+      },
+    ],
+    highlights: [
+      'Text to a native Grasshopper graph, no code generation',
+      'Acyclic, type-valid graphs by construction',
+      'Scored on the geometry Rhino produces',
+      'Critic aligned with human judges: 0.45 to 0.93',
+      'Compared with hand templates and a frontier LLM',
+    ],
+  },
+  {
     slug: 'reciprocal-systems-homogenization',
     category: 'research',
     title: 'Elastic behaviour of reciprocal systems by homogenization',
@@ -1128,7 +1212,7 @@ export const projects: Project[] = [
         href: 'https://www.researchgate.net/publication/270451899_Investigation_of_the_elastic_behavior_of_reciprocal_systems_using_homogenization_techniques',
         note: 'Greco, Lebée, Douthe · ResearchGate',
       },
-      { label: 'The lean-mechanics library', href: '/work/research/lean-mechanics', note: 'Project page' },
+      { label: 'The lean-mechanics library', href: '/research/lean-mechanics', note: 'Project page' },
     ],
     intro: [
       'Investigation of the elastic behavior of reciprocal systems using homogenization techniques, by Lorenzo Greco, Arthur Lebée and Cyril Douthe, presented at the IASS Symposium 2013 in Wrocław.',
@@ -1412,7 +1496,7 @@ export const projects: Project[] = [
         href: 'https://www.researchgate.net/publication/326708987_Wind-induced_response_of_tall_buildings_Case_study_of_a_slender_tall_building_in_London',
         note: 'Margnelli, Greco, Gkoktsi et al. · ResearchGate',
       },
-      { label: 'The 2019 follow-up', href: '/work/research/tall-building-aeroelastic', note: 'Aeroelastic effects at full scale' },
+      { label: 'The 2019 follow-up', href: '/research/tall-building-aeroelastic', note: 'Aeroelastic effects at full scale' },
     ],
     intro: [
       'Wind-induced response of tall buildings: Case study of a slender tall building in London, by Alessandro Margnelli, Lorenzo Greco, Kyriaki Gkoktsi, Matthew Leeks, Jeroen Janssen, John Macdonald and Marc Zanchetta, presented at the 13th UK Conference on Wind Engineering in Leeds, 2018.',
@@ -1487,7 +1571,7 @@ export const projects: Project[] = [
         href: 'https://www.researchgate.net/publication/335653099_Full-scale_identification_of_aeroelastic_effects_on_a_tall_building',
         note: 'Gonzalez-Fernandez, Macdonald, Titurus et al. · ResearchGate',
       },
-      { label: 'The 2018 case study', href: '/work/research/tall-building-wind-response', note: 'Wind-induced response' },
+      { label: 'The 2018 case study', href: '/research/tall-building-wind-response', note: 'Wind-induced response' },
     ],
     intro: [
       'Full-scale identification of aeroelastic effects on a tall building, by Daniel Gonzalez-Fernandez, John Macdonald, Branislav Titurus, Lorenzo Greco, Marc Zanchetta and co-authors, 2019.',
@@ -1685,6 +1769,27 @@ export function projectsInCategory(categorySlug: string): Project[] {
   return cat.projectSlugs
     .map((s) => getProject(s))
     .filter((p): p is Project => Boolean(p));
+}
+
+/** Slug of the category that has its own top-level tab at /research. */
+export const RESEARCH = 'research';
+
+/** Categories shown under Work (everything except Research). */
+export const workCategories: Category[] = categories.filter((c) => c.slug !== RESEARCH);
+
+/** Root-absolute path of a category page: /research, or /work/{slug}. */
+export function categoryHref(slug: string): string {
+  return slug === RESEARCH ? '/research' : `/work/${slug}`;
+}
+
+/** Root-absolute path of a project page: /research/{slug}, or /work/{category}/{slug}. */
+export function projectHref(project: Pick<Project, 'category' | 'slug'>): string {
+  return `${categoryHref(project.category)}/${project.slug}`;
+}
+
+/** Breadcrumb trail down to a category: Work sits above every category but Research. */
+export function categoryCrumbs(slug: string): { label: string; href: string }[] {
+  return slug === RESEARCH ? [{ label: 'Home', href: '/' }] : [{ label: 'Home', href: '/' }, { label: 'Work', href: '/work' }];
 }
 
 /** Sibling projects in the same category, excluding the given slug. */
