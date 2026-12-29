@@ -1,0 +1,116 @@
+---
+// Cookie banner and Google Analytics events. Rendered by BaseLayout only on
+// pages that load Google Analytics. The consent defaults and the decision to
+// load gtag.js are in BaseLayout's <head> (window.__raphosGa).
+//
+// - Asks once. Accept loads gtag.js (if not loaded yet) and grants analytics
+//   cookies. Reject denies them and deletes the _ga cookies.
+// - A Global Privacy Control signal counts as Reject; the banner is not shown.
+// - Footer "Cookie settings" ([data-cookie-settings]) clears the choice and asks again.
+// - Links with data-ga-event="name" send that GA event when clicked, with
+//   data-ga-version as app_version. Dropped while gtag.js is not loaded or
+//   after a Reject.
+import { withBase } from '../lib/url';
+import { CONSENT_KEY } from '../lib/analytics';
+---
+
+<div id="cookie-banner" class="cookie-banner" role="region" aria-label="Cookie consent" hidden>
+  <div class="container container-wide cookie-inner">
+    <p class="cookie-text">We use analytics cookies to see which pages are useful.</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn--primary" data-consent="granted">Accept</button>
+      <button type="button" class="btn btn--ghost" data-consent="denied">Reject</button>
+      <a href={withBase('/privacy#cookies')}>Privacy</a>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ CONSENT_KEY }}>
+  (function () {
+    var ga = window.__raphosGa;
+    var banner = document.getElementById('cookie-banner');
+    if (!ga || !banner) return;
+
+    function get() { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
+    function gpc() { return navigator.globalPrivacyControl === true; }
+
+    function deleteGaCookies() {
+      var names = document.cookie.split(';')
+        .map(function (c) { return c.split('=')[0].trim(); })
+        .filter(function (n) { return n === '_ga' || n.indexOf('_ga_') === 0 || n === '_gid' || n.indexOf('_gat') === 0; });
+      var parts = location.hostname.split('.');
+      var domains = [''];
+      for (var i = 0; i < parts.length - 1; i++) domains.push('; domain=.' + parts.slice(i).join('.'));
+      names.forEach(function (n) {
+        domains.forEach(function (d) {
+          document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+        });
+      });
+    }
+
+    function choose(v) {
+      try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {}
+      window.gtag('consent', 'update', { analytics_storage: v });
+      if (v === 'granted') ga.load();
+      else deleteGaCookies();
+      banner.hidden = true;
+    }
+
+    banner.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-consent]');
+      if (b) choose(b.getAttribute('data-consent'));
+    });
+
+    var text = banner.querySelector('.cookie-text');
+    var buttons = banner.querySelectorAll('button[data-consent]');
+    document.querySelectorAll('[data-cookie-settings]').forEach(function (s) {
+      s.hidden = false;
+      s.addEventListener('click', function () {
+        try { localStorage.removeItem(CONSENT_KEY); } catch (e) {}
+        window.gtag('consent', 'update', { analytics_storage: 'denied' });
+        if (gpc()) {
+          text.textContent = 'Your browser sends a Global Privacy Control signal, so analytics cookies stay off.';
+          buttons.forEach(function (b) { b.hidden = true; });
+        }
+        banner.hidden = false;
+      });
+    });
+
+    var c = get();
+    if (c !== 'granted' && c !== 'denied' && !gpc()) banner.hidden = false;
+
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-ga-event]');
+      if (!a || !ga.loaded || get() === 'denied' || gpc()) return;
+      window.gtag('event', a.getAttribute('data-ga-event'), {
+        app_version: a.getAttribute('data-ga-version') || undefined,
+        link_url: a.href,
+        transport_type: 'beacon',
+      });
+    });
+  })();
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 1000;
+    background: var(--color-bg-alt);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -2px 12px rgb(0 0 0 / 0.08);
+    font-size: var(--fs-200);
+  }
+  .cookie-banner[hidden] { display: none; }
+  .cookie-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-3);
+  }
+  .cookie-text { margin: 0; flex: 1 1 18rem; color: var(--color-ink-soft); }
+  .cookie-actions { display: flex; align-items: center; gap: var(--space-3); }
+  .cookie-actions .btn { padding: 0.4em 1em; }
+  .cookie-actions [hidden] { display: none; }
+</style>

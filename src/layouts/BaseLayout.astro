@@ -3,7 +3,16 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/url';
-import { GA_MEASUREMENT_ID, analyticsEnabled } from '../lib/analytics';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import CookieBanner from '../components/CookieBanner.astro';
+import {
+  CONSENT_KEY,
+  CONSENT_REGIONS,
+  EU_TIME_ZONES,
+  GA_MEASUREMENT_ID,
+  analyticsEnabled,
+} from '../lib/analytics';
 
 export interface Props {
   title?: string;
@@ -56,22 +65,52 @@ const year = new Date().getFullYear();
 
     {
       analyticsEnabled && analytics && (
-        <>
-          {/* Google Analytics (GA4). Loaded async so it never blocks render. */}
-          <script
-            is:inline
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          />
-          <script is:inline define:vars={{ GA_MEASUREMENT_ID }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
-            }
-            gtag('js', new Date());
-            gtag('config', GA_MEASUREMENT_ID);
-          </script>
-        </>
+        /*
+          Google Analytics (GA4) with Consent Mode v2. In the UK, EEA and Switzerland
+          (CONSENT_REGIONS, matched by Google from the IP) analytics cookies are off
+          until the visitor clicks Accept; elsewhere they are on unless they click
+          Reject. GPC counts as Reject. There is no gtag.js <script> tag: visitors
+          whose browser time zone is in Europe (or unknown) load it only after Accept,
+          so nothing reaches Google before consent. CookieBanner.astro asks.
+        */
+        <script
+          is:inline
+          define:vars={{ GA_MEASUREMENT_ID, CONSENT_KEY, CONSENT_REGIONS, EU_TIME_ZONES }}
+        >
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            window.dataLayer.push(arguments);
+          };
+          var choice = null;
+          try { choice = localStorage.getItem(CONSENT_KEY); } catch (e) {}
+          var gpc = navigator.globalPrivacyControl === true;
+          var denied = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+          gtag('consent', 'default', Object.assign({
+            analytics_storage: choice === 'granted' && !gpc ? 'granted' : 'denied',
+            wait_for_update: 500,
+            region: CONSENT_REGIONS,
+          }, denied));
+          gtag('consent', 'default', Object.assign({
+            analytics_storage: choice === 'denied' || gpc ? 'denied' : 'granted',
+          }, denied));
+          gtag('js', new Date());
+          gtag('config', GA_MEASUREMENT_ID);
+          var zone = '';
+          try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+          var inEurope = !zone || zone.indexOf('Europe/') === 0 || EU_TIME_ZONES.indexOf(zone) >= 0;
+          window.__raphosGa = {
+            loaded: false,
+            load: function () {
+              if (this.loaded) return;
+              this.loaded = true;
+              var s = document.createElement('script');
+              s.async = true;
+              s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
+              document.head.appendChild(s);
+            },
+          };
+          if (!inEurope || (choice === 'granted' && !gpc)) window.__raphosGa.load();
+        </script>
       )
     }
 
@@ -108,5 +147,6 @@ const year = new Date().getFullYear();
       <slot />
     </main>
     <Footer year={year} />
+    {analyticsEnabled && analytics && <CookieBanner />}
   </body>
 </html>
