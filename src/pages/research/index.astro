@@ -1,0 +1,8 @@
+---
+import CategoryPage from '../../components/CategoryPage.astro';
+import { getCategory, RESEARCH } from '../../data/work';
+
+const category = getCategory(RESEARCH)!;
+---
+
+<CategoryPage category={category} />

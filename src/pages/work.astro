@@ -2,58 +2,27 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { withBase } from '../lib/url';
-import { categories, projectsInCategory } from '../data/work';
+import { workCategories, projectsInCategory } from '../data/work';
 
-// Applied research / selected projects — not a category with child pages,
-// shown here as a closing section.
-const research = [
-  {
-    title: 'Wind monitoring & structural dynamics',
-    kicker: 'Signal processing',
-    body:
-      'Field instrumentation of a high-rise: Arduino sensing of wind excitation and tower acceleration, statistical analysis of ~660M data points, and bespoke apps deriving transfer functions and correlations in real time.',
-    href: '/work/research/tall-building-wind-response',
-  },
-  {
-    title: 'Free-form glass-panel optimization',
-    kicker: 'Computational geometry',
-    body:
-      'A two-stage algorithm that first reduces the curvature of doubly-curved glass panels, then clusters them to minimise the number of moulds — cutting cost and wastage on free-form façades.',
-  },
-  {
-    title: 'Steel connections by ML',
-    kicker: 'AI · Optimization',
-    body:
-      'Machine-learning and optimization algorithms that suggest steel-joint connections with high accuracy, wrapped in an interactive design framework.',
-    href: '/work/research/steel-connections-ml',
-  },
-  {
-    title: 'Reciprocal frame systems & gridshells',
-    kicker: 'Research',
-    body:
-      'Homogenization studies of the elastic behaviour of reciprocal systems and computational architecture work, presented at IASS 2013 and Advances in Architectural Geometry 2014. The 2013 paper is now formally verified in Lean.',
-    href: '/work/research/reciprocal-systems-homogenization',
-  },
-];
 ---
 
 <BaseLayout
   title="Work — Raphos"
-  description="Selected Raphos work, organised like the studio itself: Synera add-ins, Rhino/Grasshopper plugins (Dodo, Capybara), data-science web products (Babelotheca, CityDataLab, Ariadne's Gallery), the Raphos LBM CFD solver, and research including the lean-mechanics Lean library."
+  description="Selected Raphos work, organised like the studio itself: Synera add-ins, Rhino/Grasshopper plugins (Dodo, Capybara), data-science web products (Babelotheca, CityDataLab, Ariadne's Gallery), and the Raphos LBM CFD solver."
   path="/work"
 >
   <section class="section page-head-section">
     <div class="container container-wide">
       <p class="eyebrow">Selected work</p>
-      <h1 class="page-title">Tools, products and research we’re proud of.</h1>
+      <h1 class="page-title">Tools and products we’re proud of.</h1>
       <p class="lede page-lede">
         From plugins used by designers worldwide to data-science products and
         instrumented buildings — a sample of what we build and ship, grouped into
-        five areas. Each project has its own page.
+        four areas. Each project has its own page.
       </p>
 
       <nav class="cat-jump" aria-label="Work areas">
-        {categories.map((c) => (
+        {workCategories.map((c) => (
           <a href={withBase(`/work/${c.slug}`)}>
             <span class="cat-jump-eyebrow">{c.eyebrow}</span>
             <span class="cat-jump-name">{c.name} <span class="arrow">→</span></span>
@@ -63,7 +32,7 @@ const research = [
     </div>
   </section>
 
-  {categories.map((category, i) => {
+  {workCategories.map((category, i) => {
     const children = projectsInCategory(category.slug);
     return (
       <section class:list={['section', { 'section--alt': i % 2 === 0 }]}>
@@ -98,24 +67,16 @@ const research = [
     );
   })}
 
-  <!-- R&D / selected projects -->
+  <!-- Research has its own tab -->
   <section class="section">
     <div class="container container-wide">
       <div class="section-head">
-        <p class="eyebrow">R&amp;D</p>
-        <h2>Applied research &amp; selected projects.</h2>
+        <p class="eyebrow">Research</p>
+        <h2>Papers and experiments have their own page.</h2>
         <p>
-          We do R&amp;D for real — published, instrumented and shipped. Read the
-          papers on
-          <a href="https://www.researchgate.net/profile/Lorenzo-Greco" rel="noopener" target="_blank">ResearchGate ↗</a>.
+          Our published papers, the lean-mechanics library and our machine-learning
+          experiments are under <a href={withBase('/research')}>Research</a>.
         </p>
-      </div>
-      <div class="grid grid--2">
-        {research.map((r) => (
-          <ProjectCard title={r.title} kicker={r.kicker} href={r.href ? withBase(r.href) : undefined}>
-            {r.body}
-          </ProjectCard>
-        ))}
       </div>
     </div>
   </section>
@@ -143,7 +104,8 @@ const research = [
     gap: var(--space-3);
     margin-top: var(--space-7);
   }
-  @media (min-width: 48em) { .cat-jump { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 48em) { .cat-jump { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64em) { .cat-jump { grid-template-columns: repeat(4, 1fr); } }
   .cat-jump a {
     display: flex;
     flex-direction: column;
