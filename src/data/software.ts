@@ -5,7 +5,8 @@
 //  submenu and the footer:
 //    /software            -> src/pages/software/index.astro
 //    /software/[product]  -> src/pages/software/[product].astro
-//    /software/trial      -> src/pages/software/trial.astro
+//    /software/trial      -> src/pages/software/trial.astro (direct download, no form)
+//    /software/buy        -> src/pages/software/buy.astro (the app links here when a trial ends)
 //
 //  These are the standalone products. The Synera add-ins live in
 //  the Work section (src/data/work.ts).
@@ -243,7 +244,17 @@ export const products: Product[] = [
   },
 ];
 
-/** The trial page; pass a product slug to arrive with that tool ticked. */
-export const trialHref = (slug?: string) => `/software/trial/${slug ? `?tool=${slug}` : ''}`;
+export const trialHref = () => '/software/trial/';
+
+/** The licence request page. The app opens it as /software/buy#product=cfd,packing&code=<machine code>. */
+export const buyHref = (slug?: string) => `/software/buy/${slug ? `#product=${slug}` : ''}`;
+
+/** The installer behind the download button. Update all four together for each release. */
+export const download = {
+  version: '0.9.1',
+  size: 'TODO',
+  url: 'TODO',
+  sha256: 'TODO',
+};
 
 export const productHref = (slug: string) => `/software/${slug}`;

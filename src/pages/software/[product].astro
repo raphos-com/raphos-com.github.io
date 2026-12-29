@@ -33,7 +33,7 @@ const { more } = product;
         <h1 class="page-title">{product.title}</h1>
         <p class="lede page-lede">{product.lede}</p>
         <div class="hero-actions">
-          <a class="btn btn--primary" href={withBase(trialHref(product.slug))}>Ask for a trial <span class="arrow">→</span></a>
+          <a class="btn btn--primary" href={withBase(trialHref())}>Download the trial <span class="arrow">→</span></a>
         </div>
       </div>
     </section>
@@ -108,7 +108,7 @@ const { more } = product;
           <h2 class="cta-title">Try {product.name} on your own files.</h2>
           <p class="cta-sub">The trial runs for 14 days on your own computer.</p>
         </div>
-        <a class="btn btn--primary" href={withBase(trialHref(product.slug))}>Ask for a trial <span class="arrow">→</span></a>
+        <a class="btn btn--primary" href={withBase(trialHref())}>Download the trial <span class="arrow">→</span></a>
       </div>
     </section>
 

@@ -1,5 +1,5 @@
 ---
-// The site's one enquiry form (contact page, trial page). Sent by Web3Forms.
+// The site's one enquiry form (contact page, licence request page). Sent by Web3Forms.
 interface Props {
   /** Subject of the email we receive. */
   subject: string;
@@ -10,6 +10,8 @@ interface Props {
   company?: boolean;
   /** Tick boxes for the products the visitor is asking about. */
   products?: { slug: string; name: string }[];
+  /** Ask for the number of licences and the machine code shown in the app. */
+  licence?: boolean;
   /** Label of the message box, and whether it may stay empty. */
   messageLabel?: string;
   messageOptional?: boolean;
@@ -21,6 +23,7 @@ const {
   submitLabel = 'Send message',
   company = false,
   products = [],
+  licence = false,
   messageLabel = 'Message',
   messageOptional = false,
 } = Astro.props;
@@ -57,14 +60,27 @@ const WEB3FORMS_ACCESS_KEY = '05120f6b-ab58-492e-a397-d899837d5b8c';
 
   {products.length > 0 && (
     <fieldset class="field picks">
-      <legend class="field-label">Tools to try</legend>
+      <legend class="field-label">Tools</legend>
       {products.map((p) => (
         <label class="pick">
-          <input type="checkbox" name={`Trial: ${p.name}`} value="yes" data-product={p.slug} />
+          <input type="checkbox" name={p.name} value="yes" data-product={p.slug} />
           <span>{p.name}</span>
         </label>
       ))}
     </fieldset>
+  )}
+
+  {licence && (
+    <>
+    <label class="field">
+      <span class="field-label">Number of licences</span>
+      <input class="field-input" type="number" name="licences" min="1" step="1" value="1" required />
+    </label>
+    <label class="field">
+      <span class="field-label">Machine code (optional)</span>
+      <input class="field-input" type="text" name="machine_code" autocomplete="off" spellcheck="false" />
+    </label>
+    </>
   )}
 
   <label class="field">
@@ -139,9 +155,17 @@ const WEB3FORMS_ACCESS_KEY = '05120f6b-ab58-492e-a397-d899837d5b8c';
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const picks = [...form.querySelectorAll<HTMLInputElement>('[data-product]')];
 
-    // /software/trial/?tool=cfd arrives with that tool ticked.
-    const wanted = new URLSearchParams(location.search).get('tool');
-    picks.forEach((p) => { if (p.dataset.product === wanted) p.checked = true; });
+    // The app opens /software/buy#product=cfd,packing&code=...: tick those tools and fill in the code.
+    // It is a fragment, not a query, so the machine code never reaches a server log.
+    const prefill = () => {
+      const given = new URLSearchParams(location.hash.slice(1));
+      const wanted = (given.get('product') ?? '').split(',').filter(Boolean);
+      if (wanted.length) picks.forEach((p) => { p.checked = wanted.includes(p.dataset.product!); });
+      const code = form.querySelector<HTMLInputElement>('[name="machine_code"]');
+      if (code && given.get('code')) code.value = given.get('code')!;
+    };
+    prefill();
+    window.addEventListener('hashchange', prefill);
 
     const show = (state: string, text: string) => {
       if (state) status.setAttribute('data-state', state);
